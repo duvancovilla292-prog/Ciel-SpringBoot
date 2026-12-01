@@ -68,11 +68,13 @@ public class WelcomeController {
     @GetMapping("/api/catalog")
     public List<Map<String, Object>> catalog() {
         logger.info("Ingreso al método catalog");
+        Map<String, Object> teclado = Map.of("id", 1,
+            "name", "Teclado mecánico",
+            "price", new BigDecimal("189900.50"),
+            "available", true);
+
         return List.of(
-            Map.of("id", 1,
-                "name", "Teclado mecánico",
-                "price", new BigDecimal("189900.50"),
-                "available", true),
+            teclado,
             Map.of("id", 2,
                 "name", "Mouse inalámbrico",
                 "price", new BigDecimal("45000.00"),
