@@ -15,12 +15,8 @@ import java.util.Map;
 public class WelcomeController {
     private static final Logger logger = LoggerFactory.getLogger(WelcomeController.class);
 
-    // =====================================================================
-    // DEMO DE CLASE — Bienvenida
-    // GET /api/welcome
-    // =====================================================================
     // @GetMapping: relaciona una dirección HTTP GET con un método Java.
-    @GetMapping("/api/welcome")
+    @GetMapping("/api/welcome")// el getMapping indica que este método se ejecutará cuando se haga una solicitud GET a la ruta /api/welcome
     public Map<String,String> welcome() {
         // Map<String, String>: representa los datos que Spring convertirá automáticamente en JSON
         // mediante su infraestructura web.
@@ -30,16 +26,16 @@ public class WelcomeController {
             "status", "running");
     }
 
-    // Lab 1 — Información de la tienda (Básico) · GET /api/store
+    // Lab 1 — Información de la tienda · GET /api/store
     @GetMapping("/api/store")
-    public Map<String, String> store() {
-        logger.info("Ingreso al método store");
+    public Map<String, String> store() {// map<string, string> es un tipo de dato que representa un conjunto de pares clave-valor, donde tanto la clave como el valor son cadenas de texto.
+        logger.info("Ingreso al método store");// el logger es un objeto que permite registrar mensajes de log en la consola o en un archivo, según la configuración de la aplicación. En este caso, se registra un mensaje de nivel INFO indicando que se ha ingresado al método store. y el .info es un método que recibe un mensaje de texto y lo registra en el log con el nivel INFO.
         return Map.of("name", "Tienda Ciel",
             "description", "Vendemos productos de tecnología: computadores, celulares y accesorios",
             "city", "Cúcuta");
     }
 
-    // Lab 2 — Datos de contacto (Básico) · GET /api/contact
+    // Lab 2 — Datos de contacto  · GET /api/contact
     @GetMapping("/api/contact")
     public Map<String, String> contact() {
         logger.info("Ingreso al método contact");
@@ -48,7 +44,7 @@ public class WelcomeController {
             "address", "Calle 10 # 5-20, Centro, Cúcuta");
     }
 
-    // Lab 3 — Horarios de atención (Básico) · GET /api/schedule
+    // Lab 3 — Horarios de atención · GET /api/schedule
     @GetMapping("/api/schedule")
     public Map<String, String> schedule() {
         logger.info("Ingreso al método schedule");
