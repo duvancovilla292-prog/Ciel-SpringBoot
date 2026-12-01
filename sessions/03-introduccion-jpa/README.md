@@ -1,55 +1,49 @@
 # Sesión 03 — Introducción a JPA
 
-Estado: planificación documental. Duración institucional: **210 minutos**.
+Commerce API consulta su catálogo desde **MySQL real**. La demo independiente utiliza Java 21, Spring Boot 4.1.2 y el paquete edu.jhcp.springboot.commerce.
 
-## Problema empresarial y objetivo
+## Problema y objetivos
 
-Persistir y consultar productos con identidad propia.
+La tienda necesita consultar productos y conocer su categoría sin mantener los datos en el código Java. Al terminar podrás:
 
-## Prerrequisitos
+- Distinguir JPA (especificación), Hibernate (implementación) y Spring Data JPA (repositorios).
+- Mapear las tablas products y categories a Product y Category.
+- Explicar la identidad persistente y la relación categoría 1:N productos.
+- Recorrer HTTP → controller → service → repository → MySQL.
+- Consultar un producto por parámetro de ruta y filtrar por parámetro de consulta.
 
-Beans, inyección y pruebas unitarias de la sesión 02.
+## Prerrequisitos y alcance
 
-## Contenidos y límites
+Java y POO, beans e inyección por constructor de sesión 02, SQL básico y MySQL 8 instalado y activo. Configurar JDK 21 y Maven **Bundled (Maven 3)** en IntelliJ. Preparar la conexión antes de clase.
 
-Entidad Product, identificadores, repositorio Spring Data JPA y H2.
+La relación Java es unidireccional: Product tiene una Category mediante @ManyToOne y @JoinColumn; Category no contiene una colección de productos. No se necesita una relación 1:1 para este caso.
 
-No abordar todavía: Relaciones complejas, REST y seguridad.
+Solo se implementan consultas GET, sin body. Las inserciones iniciales se realizan mediante SQL. El CRUD de escritura y la profundización en relaciones/transacciones corresponden a sesión 04; el diseño formal REST, DTO y validación a sesión 05. No se incluyen H2, seguridad, paginación ni manejo global de errores.
 
-## Secuencia de trabajo
+## Secuencia práctica
 
-| Bloque | Minutos | Aplicación |
-| --- | ---: | --- |
-| Desarrollo conceptual | 150 | Explicación del tema, problema, análisis y diseño |
-| Práctica | 60 | Demo con implementación, pruebas, depuración y mejora; labs en el tiempo sobrante |
-| **Total** | **210** | |
+Seguir **Problema → Análisis → Diseño → Implementación → Pruebas → Depuración → Mejora**.
 
-La demo debe completarse dentro del bloque práctico de 60 minutos. Si termina antes, el resto se utiliza para avanzar en labs; no hay un tiempo mínimo reservado ni obligación de completarlos en clase.
-## Demostración guiada
+| Actividad | Minutos |
+| --- | ---: |
+| Problema, modelo y ejecución de scripts | 10 |
+| Conexión y configuración en IntelliJ | 5 |
+| Entidades, relación y repositorio | 15 |
+| Servicio y consultas GET | 15 |
+| Pruebas, depuración y mejora | 10 |
+| Margen para avanzar en labs | 5 |
+| **Bloque práctico total** | **60** |
 
-Guardar y recuperar productos desde un ejecutor de consola.
+La demo se estima en 55 minutos con herramientas preparadas. Si requiere los 60 minutos, los labs se continúan en casa; no se exige terminarlos en clase.
 
-Ver [demo/](demo/README.md). El proyecto se implementará en una etapa posterior.
+## Material y criterios de aceptación
 
-## Laboratorio de práctica
+1. Seguir la [demo paso a paso](demo/README.md).
+2. Ejecutar [schema.sql](database/schema.sql) y después [data.sql](database/data.sql).
+3. Trabajar los [tres laboratorios](labs/README.md) sobre esta misma demo.
 
-Construir consultas simples del catálogo y comprobar su persistencia en una prueba.
+La semilla contiene tres categorías y seis productos. Deben funcionar el listado, el detalle por ID y el filtro por categoría. Un producto inexistente devuelve 404; una búsqueda sin coincidencias, 200 con []. Reiniciar la aplicación conserva los datos porque residen en MySQL.
 
-Ver [labs/](labs/README.md). Avance durante el tiempo sobrante del bloque práctico de 60 minutos. El material inicial y la solución de referencia se distinguirán según las normas; ninguno se genera ahora.
+La carpeta docs/ contiene material local de apoyo y está excluida del repositorio público.
 
-## Criterios de aceptación y evidencia
-
-Guardar y recuperar un producto conserva sus atributos; un identificador ausente no produce un resultado.
-
-Entregar un registro breve del resultado, un fallo diagnosticado y una mejora justificada. No exigir herramientas ni conceptos de sesiones posteriores.
-
-## Referencias del curso
-
-- [Convenciones](../../COURSE-CONVENTIONS.md)
-- [Evolución de Commerce API](../../README.md#evolución-de-commerce-api)
-- [Arquitectura](../../README.md#arquitectura-progresiva-de-commerce-api)
-- [Normas de laboratorios](../../README.md#normas-de-laboratorios)
-
-## Material de apoyo
-
-La carpeta docs/ de esta sesión queda vacía, reservada para material futuro.
+Consulta la [evolución de Commerce API](../../README.md#evolución-de-commerce-api) y las [normas de laboratorios](../../README.md#normas-de-laboratorios).

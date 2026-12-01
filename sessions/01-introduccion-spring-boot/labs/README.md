@@ -132,6 +132,10 @@ Requisitos:
 
 **Depuración y mejora:** si obtienes un objeto en lugar de un arreglo, revisa qué estructura retorna el método. Explica qué mantenimiento adicional exigiría repetir los datos del producto destacado en dos métodos; basta con identificar el problema, sin introducir capas nuevas.
 
+## Referencia local del docente
+
+La carpeta local `Solucion/` contiene un proyecto independiente con las soluciones básicas de los cinco labs y un README de ejecución. Está excluida mediante .gitignore y no se publica. La referencia usa un único WelcomeController, datos fijos y colecciones Java, sin servicios ni inyección de dependencias. Los estudiantes siguen resolviendo los ejercicios sobre su demo.
+
 ## Entrega y comprobación final
 
 El trabajo se realiza en el WelcomeController del demo existente. Este documento contiene los enunciados, no soluciones de referencia.
