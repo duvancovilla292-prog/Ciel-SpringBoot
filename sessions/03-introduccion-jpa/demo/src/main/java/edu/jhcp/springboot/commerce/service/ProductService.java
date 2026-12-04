@@ -37,4 +37,19 @@ public class ProductService {
     public List<Product> findProductsWithMaxPrice(BigDecimal maxPrice) {
         return productRepository.findProductsWithMaxPrice(maxPrice);
     }
+
+    // Lab 1 — Delega la búsqueda por nombre exacto en el repositorio.
+    public List<Product> findProductsByName(String name) {
+        return productRepository.findByNameOrderByIdAsc(name);
+    }
+
+    // Lab 2 — Delega la consulta JPQL por nombre de categoría.
+    public List<Product> findProductsByCategoryName(String categoryName) {
+        return productRepository.findProductsByCategoryName(categoryName);
+    }
+
+    // Lab 3 — Delega la consulta nativa por rango de precios.
+    public List<Product> findProductsInPriceRange(BigDecimal minPrice, BigDecimal maxPrice) {
+        return productRepository.findProductsInPriceRange(minPrice, maxPrice);
+    }
 }
