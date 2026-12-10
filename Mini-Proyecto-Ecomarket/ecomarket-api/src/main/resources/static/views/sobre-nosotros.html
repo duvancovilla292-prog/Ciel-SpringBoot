@@ -8,23 +8,24 @@
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/api.css">
 </head>
 <body>
 <div class="contenedor-borde">
     <header class="encabezado-principal">
         <div class="logotipo"><a href="../index.html">EcoMarket</a></div>
-        <nav class="navegacion-principal">
+        <nav class="navegacion-principal" aria-label="Principal">
             <ul>
                 <li><a href="../index.html">Inicio</a></li>
                 <li><a href="productos.html">Productos</a></li>
-                <li><a href="sobre-nosotros.html" class="activo">Nosotros</a></li>
+                <li><a href="sobre-nosotros.html" class="activo" aria-current="page">Nosotros</a></li>
                 <li><a href="contacto.html">Contacto</a></li>
                 <li><a href="blog.html">Blog</a></li>
             </ul>
         </nav>
         <div class="acciones-encabezado">
-            <a href="#buscar">🔍</a>
-            <a href="#carrito">🛒 <span class="contador-carrito">0</span></a>
+            <a href="productos.html" aria-label="Buscar en el catálogo">🔍</a>
+            <a href="carrito.html" class="icono-carrito" aria-label="Ver carrito">🛒 <span class="contador-carrito">0</span></a>
         </div>
     </header>
     <main class="contenedor">
@@ -60,8 +61,42 @@
         </section>
     </main>
     <footer class="pie-principal">
-        <div class="base-pie"><p>&copy; 2026 EcoMarket. Todos los derechos reservados.</p></div>
+        <div class="contenedor-pie">
+            <div class="informacion-pie">
+                <h3>EcoMarket</h3>
+                <p>Promoviendo un estilo de vida consciente y respetuoso con el medio ambiente.</p>
+                <a class="correo-pie" href="mailto:contacto@ecomarket.example.com">contacto@ecomarket.example.com</a>
+            </div>
+            <div class="enlaces-pie">
+                <h4>Tienda</h4>
+                <ul>
+                    <li><a href="productos.html">Catálogo</a></li>
+                    <li><a href="carrito.html">Mi carrito</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                </ul>
+            </div>
+            <div class="enlaces-pie">
+                <h4>Administración</h4>
+                <ul>
+                    <li><a href="admin.html">Panel admin</a></li>
+                    <li><a href="/swagger-ui.html">Documentación de la API</a></li>
+                </ul>
+            </div>
+            <div class="redes-pie">
+                <h4>Síguenos</h4>
+                <div class="iconos-sociales">
+                    <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+                    <a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a>
+                    <a href="https://twitter.com" target="_blank" rel="noopener">Twitter</a>
+                </div>
+            </div>
+        </div>
+        <div class="base-pie">
+            <p>&copy; 2026 EcoMarket. Todos los derechos reservados.</p>
+        </div>
     </footer>
 </div>
+<script src="../js/comun.js"></script>
 </body>
 </html>

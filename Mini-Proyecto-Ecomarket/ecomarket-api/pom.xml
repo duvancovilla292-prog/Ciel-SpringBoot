@@ -12,11 +12,22 @@
   <artifactId>ecomarket-api</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <name>ecomarket-api</name>
-  <description>EcoMarket: tienda ecológica migrada de HTML estático a Spring Boot (temas S01-S04)</description>
+  <description>EcoMarket: tienda ecológica migrada de HTML estático a Spring Boot (temas S01-S07)</description>
   <properties>
     <java.version>21</java.version>
   </properties>
   <dependencies>
+    <!-- S06: genera el contrato OpenAPI y sirve Swagger UI; compatible con Boot 4.1.2. -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>3.2.1</version>
+    </dependency>
+    <!-- S05: Bean Validation (@Valid, @NotBlank, @Positive...) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
     <!-- S01: servidor web embebido + @RestController -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

@@ -8,16 +8,15 @@
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/api.css">
 </head>
 <body>
 <div class="contenedor-borde">
     <header class="encabezado-principal">
-        <div class="logotipo">
-            <a href="index.html">EcoMarket</a>
-        </div>
-        <nav class="navegacion-principal">
+        <div class="logotipo"><a href="index.html">EcoMarket</a></div>
+        <nav class="navegacion-principal" aria-label="Principal">
             <ul>
-                <li><a href="index.html" class="activo">Inicio</a></li>
+                <li><a href="index.html" class="activo" aria-current="page">Inicio</a></li>
                 <li><a href="views/productos.html">Productos</a></li>
                 <li><a href="views/sobre-nosotros.html">Nosotros</a></li>
                 <li><a href="views/contacto.html">Contacto</a></li>
@@ -25,105 +24,65 @@
             </ul>
         </nav>
         <div class="acciones-encabezado">
-            <a href="#buscar" class="icono-buscar" aria-label="Buscar">🔍</a>
-            <a href="#carrito" class="icono-carrito" aria-label="Carrito">🛒 <span class="contador-carrito">0</span></a>
+            <a href="views/productos.html" aria-label="Buscar en el catálogo">🔍</a>
+            <a href="views/carrito.html" class="icono-carrito" aria-label="Ver carrito">🛒 <span class="contador-carrito">0</span></a>
         </div>
     </header>
     <main>
         <section class="seccion-hero">
             <div class="contenido-hero">
                 <h1>Compra responsable, vive sostenible</h1>
-                <p>Descubre nuestra selección de productos ecológicos y biodegradables para el día a día.</p>
+                <p>Descubre nuestra selección de productos ecológicos y biodegradables para el día a día.
+                   Envío gratis desde 50 USD.</p>
                 <div class="botones-hero">
-                    <a href="views/productos.html" class="boton boton-principal">Explorar Tienda</a>
-                    <a href="views/sobre-nosotros.html" class="boton boton-secundario">Saber Más</a>
+                    <a href="views/productos.html" class="boton boton-principal">Explorar tienda</a>
+                    <a href="views/sobre-nosotros.html" class="boton boton-secundario">Saber más</a>
                 </div>
             </div>
         </section>
         <section class="productos-destacados contenedor">
-            <h2 class="titulo-seccion">Productos Destacados</h2>
-            <div class="rejilla-productos-inicio">
-                <article class="tarjeta-producto">
-                    <div class="imagen-tarjeta">
-                        <img src="img/products/image1.jpeg" alt="Botella Térmica de Acero Inoxidable">
-                    </div>
-                    <div class="contenido-tarjeta">
-                        <h3>cepillo de Bambu</h3>
-                        <p class="precio-producto">$24.99</p>
-                        <p>Mantiene tus bebidas frías por 24 horas y calientes por 12 horas. Reduce el plástico.</p>
-                        <a href="views/productos.html" class="boton boton-secundario">Ver más</a>
-                    </div>
-                </article>
-                <article class="tarjeta-producto">
-                    <div class="imagen-tarjeta">
-                        <img src="img/products/imagen2.jpg" alt="Bolsas de tela reutilizables para compras">
-                    </div>
-                    <div class="contenido-tarjeta">
-                        <h3>Pack Bolsas de Algodón</h3>
-                        <p class="precio-producto">$12.50</p>
-                        <p>Tres bolsas de diferentes tamaños hechas de algodón orgánico para tus compras a granel.</p>
-                        <a href="views/productos.html" class="boton boton-secundario">Ver más</a>
-                    </div>
-                </article>
-                <article class="tarjeta-producto">
-                    <div class="imagen-tarjeta">
-                        <img src="img/products/imagen4.jpg" alt="Esponja de luffa natural">
-                    </div>
-                    <div class="contenido-tarjeta">
-                        <h3>Papel de comida 100% Natural</h3>
-                        <p class="precio-producto">$4.00</p>
-                        <p>Esponja vegetal 100% biodegradable para platos o cuidado corporal.</p>
-                        <a href="views/productos.html" class="boton boton-secundario">Ver más</a>
-                    </div>
-                </article>
-                <article class="tarjeta-producto">
-                    <div class="imagen-tarjeta">
-                        <img src="img/products/img3.jpg" alt="Botella Térmica de Acero Inoxidable">
-                    </div>
-                    <div class="contenido-tarjeta">
-                        <h3>Botella Térmica Eco</h3>
-                        <p class="precio-producto">$24.99</p>
-                        <p>Mantiene tus bebidas frías por 24 horas y calientes por 12 horas. Reduce el plástico.</p>
-                        <a href="views/productos.html" class="boton boton-secundario">Ver más</a>
-                    </div>
-                </article>
-                <article class="tarjeta-producto">
-                    <div class="imagen-tarjeta">
-                        <img src="img/products/img5.jpg" alt="Bolsas de tela reutilizables para compras">
-                    </div>
-                    <div class="contenido-tarjeta">
-                        <h3>set de pitillos reutilizables</h3>
-                        <p class="precio-producto">$12.50</p>
-                        <p>Tres bolsas de diferentes tamaños hechas de algodón orgánico para tus compras a granel.</p>
-                        <a href="views/productos.html" class="boton boton-secundario">Ver más</a>
-                    </div>
-                </article>
-                <article class="tarjeta-producto">
-                    <div class="imagen-tarjeta">
-                        <img src="img/products/img6.jpg" alt="Esponja de luffa natural">
-                    </div>
-                    <div class="contenido-tarjeta">
-                        <h3>Esponja de Luffa Natural</h3>
-                        <p class="precio-producto">$4.00</p>
-                        <p>Esponja vegetal 100% biodegradable para platos o cuidado corporal.</p>
-                        <a href="views/productos.html" class="boton boton-secundario">Ver más</a>
-                    </div>
-                </article>
-            </div>
+            <h2 class="titulo-seccion">Productos destacados</h2>
+            <!-- Antes: 6 tarjetas escritas a mano (con nombres y precios que no coincidían).
+                 Ahora: GET /api/products/featured decide cuáles mostrar. -->
+            <p id="estado-destacados" class="estado-catalogo" aria-live="polite">Cargando productos…</p>
+            <div id="rejilla-destacados" class="rejilla-productos-inicio"></div>
         </section>
     </main>
+    <template id="plantilla-destacado">
+        <article class="tarjeta-producto">
+            <div class="imagen-tarjeta"><img src="" alt=""></div>
+            <div class="contenido-tarjeta">
+                <h3></h3>
+                <p class="precio-producto"></p>
+                <p class="descripcion-tarjeta"></p>
+                <div class="acciones-tarjeta">
+                    <a href="views/productos.html" class="boton boton-secundario boton-comprar">Ver catálogo</a>
+                    <button type="button" class="boton boton-principal boton-comprar">Añadir 🛒</button>
+                </div>
+            </div>
+        </article>
+    </template>
     <footer class="pie-principal">
         <div class="contenedor-pie">
             <div class="informacion-pie">
                 <h3>EcoMarket</h3>
                 <p>Promoviendo un estilo de vida consciente y respetuoso con el medio ambiente.</p>
-                <p>Email: contacto@ecomarket.com</p>
+                <a class="correo-pie" href="mailto:contacto@ecomarket.example.com">contacto@ecomarket.example.com</a>
             </div>
             <div class="enlaces-pie">
-                <h4>Enlaces Legales</h4>
+                <h4>Tienda</h4>
                 <ul>
-                    <li><a href="#politicas">Políticas de Privacidad</a></li>
-                    <li><a href="#terminos">Términos y Condiciones</a></li>
+                    <li><a href="views/productos.html">Catálogo</a></li>
+                    <li><a href="views/carrito.html">Mi carrito</a></li>
+                    <li><a href="views/contacto.html">Contacto</a></li>
+                    <li><a href="views/blog.html">Blog</a></li>
+                </ul>
+            </div>
+            <div class="enlaces-pie">
+                <h4>Administración</h4>
+                <ul>
+                    <li><a href="views/admin.html">Panel admin</a></li>
+                    <li><a href="/swagger-ui.html">Documentación de la API</a></li>
                 </ul>
             </div>
             <div class="redes-pie">
@@ -135,20 +94,12 @@
                 </div>
             </div>
         </div>
-        <div class="iconos-sociales">
-            <h1>
-                Otras Cosas
-            </h1>
-            <a href="views/flash-sale.html">Relampago</a>
-            <a href="views/blog.html">Blog</a>
-            <a href="views/calculadora.html">Tu Huella</a>
-            <a href="views/dashboard-eco.html">Dashboard</a>
-            <a href="views/newsletter.html">Suscripcion</a>
-        </div>
         <div class="base-pie">
             <p>&copy; 2026 EcoMarket. Todos los derechos reservados.</p>
         </div>
     </footer>
 </div>
+<script src="js/comun.js"></script>
+<script src="js/inicio.js"></script>
 </body>
 </html>

@@ -1,12 +1,17 @@
 package com.ecomarket.dto;
 
-// Lab 2 S04: DTO de entrada para categorías, siguiendo ProductRequest.
-// No incluye id, @Entity ni @Service.
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+@Schema(description = "Datos para crear o renombrar una categoría. No incluye ID.")
 public class CategoryRequest {
+    @Schema(description = "Nombre único de la categoría", example = "Jardinería")
+    @NotBlank(message = "El nombre de la categoría es obligatorio")
+    @Size(max = 80, message = "El nombre admite hasta 80 caracteres")
     private String name;
 
     public CategoryRequest() {
-        // El convertidor JSON puede crear el objeto y completar sus propiedades.
     }
 
     public String getName() { return name; }

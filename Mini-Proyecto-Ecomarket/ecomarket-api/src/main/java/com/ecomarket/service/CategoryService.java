@@ -1,77 +1,80 @@
 package com.ecomarket.service;
 
 import com.ecomarket.dto.CategoryRequest;
+import com.ecomarket.dto.CategoryResponse;
 import com.ecomarket.entity.Category;
+import com.ecomarket.exception.BusinessConflictException;
+import com.ecomarket.exception.ResourceNotFoundException;
 import com.ecomarket.repository.CategoryRepository;
 import com.ecomarket.repository.ProductRepository;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 
-// Labs 2 y 3 de S04: CRUD de categorías con borrado protegido.
 @Service
+@Transactional(readOnly = true)
 public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
 
-    // Inyección por constructor de ambos repositorios (lab 3 S04).
     public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
     }
 
-    @Transactional(readOnly = true)
-    public List<Category> findAll() {
-        return categoryRepository.findAll(Sort.by("id"));
+    public List<CategoryResponse> findAll() {
+        List<CategoryResponse> responses = new ArrayList<>();
+        for (Category category : categoryRepository.findAll(Sort.by("id"))) {
+            responses.add(toResponse(category));
+        }
+        return responses;
     }
 
-    @Transactional(readOnly = true)
-    public Category findById(Long id) {
-        return categoryRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoría no encontrada"));
+    public CategoryResponse findById(Long id) {
+        return toResponse(findEntity(id));
     }
 
     @Transactional
-    public Category create(CategoryRequest request) {
-        validateRequest(request);
+    public CategoryResponse create(CategoryRequest request) {
         String name = request.getName().trim();
         if (categoryRepository.existsByName(name)) {
-            // 409: la petición es correcta, pero choca con los datos actuales.
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una categoría con ese nombre");
+            throw new BusinessConflictException("Ya existe una categoría con ese nombre.");
         }
-        // MySQL genera el ID.
-        return categoryRepository.save(new Category(name));
+        return toResponse(categoryRepository.save(new Category(name)));
     }
 
     @Transactional
-    public Category update(Long id, CategoryRequest request) {
-        validateRequest(request);
-        // Primero buscamos el ID: si no existe, 404 y no se crea otra fila.
-        Category category = findById(id);
-        category.setName(request.getName().trim());
-        return categoryRepository.save(category);
+    public CategoryResponse update(Long id, CategoryRequest request) {
+        Category category = findEntity(id);
+        String name = request.getName().trim();
+        // Solo es conflicto si el nombre nuevo pertenece a OTRA categoría.
+        if (!category.getName().equalsIgnoreCase(name) && categoryRepository.existsByName(name)) {
+            throw new BusinessConflictException("Ya existe una categoría con ese nombre.");
+        }
+        category.setName(name);
+        return toResponse(categoryRepository.save(category));
     }
 
     @Transactional
     public void delete(Long id) {
-        Category category = findById(id);
+        Category category = findEntity(id);
         // La FK es RESTRICT: no se puede borrar una categoría que todavía tiene productos.
         if (productRepository.existsByCategory_Id(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "La categoría tiene productos; muévelos o elimínalos primero");
+            throw new BusinessConflictException(
+                    "La categoría tiene productos; muévelos a otra categoría o elimínalos primero.");
         }
         categoryRepository.delete(category);
     }
 
-    private void validateRequest(CategoryRequest request) {
-        // Comprobación explícita, igual que validateRequest de productos en S04.
-        if (request == null || request.getName() == null || request.getName().isBlank()
-                || request.getName().trim().length() > 80) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nombre obligatorio, máximo 80 caracteres");
-        }
+    private Category findEntity(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada"));
+    }
+
+    private CategoryResponse toResponse(Category category) {
+        return new CategoryResponse(category.getId(), category.getName());
     }
 }

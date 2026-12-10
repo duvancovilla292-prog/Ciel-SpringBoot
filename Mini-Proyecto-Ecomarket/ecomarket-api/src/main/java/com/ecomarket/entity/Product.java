@@ -21,6 +21,11 @@ public class Product {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    // Unidades en bodega. Se descuenta al crear un pedido y se devuelve al cancelarlo.
+    @Column(nullable = false)
+    private int stock;
+
+    // available = el producto está publicado para la venta (lo decide el administrador).
     @Column(nullable = false)
     private boolean available;
 
@@ -40,11 +45,12 @@ public class Product {
         // Constructor para JPA, no para inyección de dependencias.
     }
 
-    public Product(String name, String description, BigDecimal price, boolean available,
+    public Product(String name, String description, BigDecimal price, int stock, boolean available,
                    String imageUrl, Category category) {
         this.name = name;
         this.description = description;
         this.price = price;
+        this.stock = stock;
         this.available = available;
         this.imageUrl = imageUrl;
         this.category = category;
@@ -54,6 +60,7 @@ public class Product {
     public String getName() { return name; }
     public String getDescription() { return description; }
     public BigDecimal getPrice() { return price; }
+    public int getStock() { return stock; }
     public boolean isAvailable() { return available; }
     public String getImageUrl() { return imageUrl; }
     public Category getCategory() { return category; }
@@ -62,7 +69,11 @@ public class Product {
     public void setName(String name) { this.name = name; }
     public void setDescription(String description) { this.description = description; }
     public void setPrice(BigDecimal price) { this.price = price; }
+    public void setStock(int stock) { this.stock = stock; }
     public void setAvailable(boolean available) { this.available = available; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public void setCategory(Category category) { this.category = category; }
+
+    // Se puede comprar si está publicado y queda al menos una unidad.
+    public boolean isPurchasable() { return available && stock > 0; }
 }

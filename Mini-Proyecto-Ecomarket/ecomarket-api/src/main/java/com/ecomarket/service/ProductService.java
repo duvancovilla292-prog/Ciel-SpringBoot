@@ -1,90 +1,116 @@
 package com.ecomarket.service;
 
+import com.ecomarket.dto.CategoryResponse;
 import com.ecomarket.dto.ProductRequest;
+import com.ecomarket.dto.ProductResponse;
 import com.ecomarket.entity.Category;
 import com.ecomarket.entity.Product;
+import com.ecomarket.exception.BusinessConflictException;
+import com.ecomarket.exception.InvalidFilterException;
+import com.ecomarket.exception.ResourceNotFoundException;
 import com.ecomarket.repository.CategoryRepository;
+import com.ecomarket.repository.OrderItemRepository;
 import com.ecomarket.repository.ProductRepository;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@Transactional(readOnly = true) // Lecturas por defecto; no es una barrera de seguridad.
+@Transactional(readOnly = true) // Lecturas por defecto; las escrituras lo sobrescriben.
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final OrderItemRepository orderItemRepository;
 
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository,
+                          OrderItemRepository orderItemRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     // Reemplaza los filtros CSS de la página original: ahora filtra la base de datos.
-    public List<Product> findProducts(Long categoryId) {
+    public List<ProductResponse> findProducts(Long categoryId) {
         if (categoryId == null) {
-            return productRepository.findAll(Sort.by("id"));
+            return toResponses(productRepository.findAll(Sort.by("id")));
         }
-        return productRepository.findByCategory_IdOrderByIdAsc(categoryId);
+        return toResponses(productRepository.findByCategory_IdOrderByIdAsc(categoryId));
     }
 
-    public Product findById(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+    public List<ProductResponse> findAvailableProducts() {
+        return toResponses(productRepository.findAvailableProducts());
     }
 
-    public List<Product> findAvailableProducts() {
-        return productRepository.findAvailableProducts();
+    // Productos destacados de la página de inicio: los decide el servidor, no el HTML.
+    public List<ProductResponse> findFeaturedProducts() {
+        return toResponses(productRepository.findTop6ByAvailableTrueAndStockGreaterThanOrderByIdAsc(0));
     }
 
-    public List<Product> findProductsWithMaxPrice(BigDecimal maxPrice) {
-        return productRepository.findProductsWithMaxPrice(maxPrice);
+    public List<ProductResponse> findProductsWithMaxPrice(BigDecimal maxPrice) {
+        // S07 lab 2: un precio máximo negativo es un error de entrada (cero sí es válido).
+        if (maxPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new InvalidFilterException("El precio máximo no puede ser negativo.");
+        }
+        return toResponses(productRepository.findProductsWithMaxPrice(maxPrice));
     }
 
-    @Transactional // Una transacción de escritura abarca toda esta operación.
-    public Product create(ProductRequest request) {
-        validateRequest(request);
+    public ProductResponse findById(Long id) {
+        return toResponse(findEntity(id));
+    }
+
+    @Transactional // Escritura: si algo falla, no queda nada a medias (rollback).
+    public ProductResponse create(ProductRequest request) {
         Category category = findCategory(request.getCategoryId());
         // Transformación manual DTO -> entidad. No confiamos en una categoría enviada como objeto.
         Product product = new Product(request.getName().trim(), clean(request.getDescription()),
-                request.getPrice(), request.getAvailable(), clean(request.getImageUrl()), category);
-        // id es null: es un producto nuevo y MySQL genera su identificador.
-        return productRepository.save(product);
+                request.getPrice(), request.getStock(), request.getAvailable(),
+                clean(request.getImageUrl()), category);
+        return toResponse(productRepository.save(product));
     }
 
     @Transactional
-    public Product update(Long id, ProductRequest request) {
-        validateRequest(request);
-        // Primero comprobamos que exista: un PUT sobre ID inexistente no crea otra fila.
-        Product product = findById(id);
+    public ProductResponse update(Long id, ProductRequest request) {
+        // Un PUT sobre un ID inexistente responde 404; no crea otra fila.
+        Product product = findEntity(id);
         Category category = findCategory(request.getCategoryId());
-        // Sustituimos TODOS los campos editables, conservando el ID de la URL.
         product.setName(request.getName().trim());
         product.setDescription(clean(request.getDescription()));
         product.setPrice(request.getPrice());
+        product.setStock(request.getStock());
         product.setAvailable(request.getAvailable());
         product.setImageUrl(clean(request.getImageUrl()));
         product.setCategory(category);
-        // La entidad ya está administrada; Hibernate detecta sus cambios al confirmar.
-        // save queda explícito para comparar el CRUD; no significa INSERT en todos los casos.
-        return productRepository.save(product);
+        return toResponse(productRepository.save(product));
     }
 
     @Transactional
     public void delete(Long id) {
-        Product product = findById(id);
+        Product product = findEntity(id);
+        // Regla de la S07: primero retirarlo de la venta (available=false), luego eliminarlo.
+        if (product.isAvailable()) {
+            throw new BusinessConflictException(
+                    "Antes de eliminar el producto, desmárcalo como disponible (available=false).");
+        }
+        // Un producto vendido forma parte del historial de pedidos: no se puede borrar.
+        if (orderItemRepository.existsByProduct_Id(id)) {
+            throw new BusinessConflictException(
+                    "El producto aparece en pedidos y no se puede eliminar. Déjalo como no disponible.");
+        }
         productRepository.delete(product);
-        // No hay cascade REMOVE: eliminar un producto no elimina su categoría.
+    }
+
+    private Product findEntity(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
     }
 
     private Category findCategory(Long categoryId) {
         return categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoría no encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada"));
     }
 
     // Textos opcionales: vacío o solo espacios se guarda como null.
@@ -95,30 +121,19 @@ public class ProductService {
         return text.trim();
     }
 
-    private void validateRequest(ProductRequest request) {
-        // Comprobaciones explícitas, como en la demo S04 (Bean Validation se estudia en S05).
-        if (request == null || request.getName() == null || request.getName().isBlank()
-                || request.getName().trim().length() > 120) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nombre obligatorio, máximo 120 caracteres");
+    // Conversión entidad -> DTO dentro de la transacción: ninguna entidad sale al controller.
+    private ProductResponse toResponse(Product product) {
+        Category category = product.getCategory();
+        return new ProductResponse(product.getId(), product.getName(), product.getDescription(),
+                product.getPrice(), product.getStock(), product.isAvailable(), product.isPurchasable(),
+                product.getImageUrl(), new CategoryResponse(category.getId(), category.getName()));
+    }
+
+    private List<ProductResponse> toResponses(List<Product> products) {
+        List<ProductResponse> responses = new ArrayList<>();
+        for (Product product : products) {
+            responses.add(toResponse(product));
         }
-        // La tabla exige price > 0 (CHECK en schema.sql), por eso aquí no se admite 0.
-        BigDecimal price = request.getPrice();
-        if (price == null || price.signum() <= 0 || price.compareTo(new BigDecimal("99999999.99")) > 0
-                || price.stripTrailingZeros().scale() > 2) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Precio obligatorio mayor que 0 y hasta 99999999.99, con máximo dos decimales");
-        }
-        if (request.getAvailable() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Disponibilidad obligatoria");
-        }
-        if (request.getCategoryId() == null || request.getCategoryId() <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "categoryId debe ser positivo");
-        }
-        if (request.getDescription() != null && request.getDescription().trim().length() > 255) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Descripción: máximo 255 caracteres");
-        }
-        if (request.getImageUrl() != null && request.getImageUrl().trim().length() > 255) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Imagen: máximo 255 caracteres");
-        }
+        return responses;
     }
 }

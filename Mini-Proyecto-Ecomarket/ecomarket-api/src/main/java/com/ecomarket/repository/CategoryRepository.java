@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     // existsBy responde si hay al menos una coincidencia (lab 3 S04).
-    // La tabla tiene UNIQUE(name): así respondemos 409 antes de que MySQL rechace el INSERT.
+    // Nombre repetido: CategoryService responde 409 antes de guardar.
     boolean existsByName(String name);
 }
